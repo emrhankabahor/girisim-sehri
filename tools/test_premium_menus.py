@@ -10,7 +10,7 @@ SHOTS.mkdir(exist_ok=True)
 handler=functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(ROOT))
 server=http.server.ThreadingHTTPServer(("127.0.0.1",8766),handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
-BASE="http://127.0.0.1:8766/?v=296"
+BASE="http://127.0.0.1:8766/?v=297"
 SEED="""(() => {
  if(!localStorage.getItem('eot_premium_smoke_seeded')){
  localStorage.setItem('gs_current_account',JSON.stringify({id:'guest',name:'Arayüz Test Oyuncusu',provider:'guest'}));
@@ -101,7 +101,8 @@ with sync_playwright() as p:
   page.evaluate("location.hash='#city'")
   page.wait_for_function("document.body.dataset.v289Route==='other'")
   assert not page.locator("#eot-v289-hero").is_visible(),"Hero leaked into map route"
-  assert "menu-background-v295.jpg" not in page.evaluate("getComputedStyle(document.querySelector('#app-root .app')).backgroundImage"),"Shared background leaked into atlas"
+  scene=page.evaluate("""() => {const s=getComputedStyle(document.querySelector('#app-root .app'),'::before');return [s.position,s.backgroundImage]}""")
+  assert scene[0]=='fixed' and 'menu-background-v295.jpg' in scene[1],scene
   assert page.locator("#eot-atlas-map").count()==1,"Atlas not preserved"
   assert page.locator("#eot-atlas-map").is_visible()
   assert not errors, (width,errors[:8])

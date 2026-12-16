@@ -1,14 +1,15 @@
 /* Empire of Trade v296 – in-game Home only, original v295 city art unchanged. */
 /* iOS Safari: use a fixed painting layer, not background-attachment:fixed. */
-body.eot-design-v1.eot-v289-main:not(.eot-setting-up) .app {
+body.eot-design-v1:not(.eot-setting-up) #app-root .app {
+ isolation:isolate;
  background-color:#020b28!important;
  background-image:linear-gradient(#020b28,#020b28),url('./assets/menu-background-v295.jpg')!important;
 }
-body.eot-design-v1.eot-v289-main:not(.eot-setting-up) .app::before{
- content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+body.eot-design-v1:not(.eot-setting-up) #app-root .app::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background-color:#020b28;
  background-image:linear-gradient(180deg,#03132e08 0%,#03132e55 48%,#020b28e8 100%),url('./assets/menu-background-v295.jpg');
- background-position:center top,center top;background-size:100% 100%,min(100vw,760px) auto;
+ background-position:center top,center env(safe-area-inset-top,0px);background-size:100% 100%,var(--scene-width) auto;
  background-repeat:no-repeat,no-repeat;
 }
 body.eot-design-v1.eot-v289-main:not(.eot-setting-up) .app>.eot-v289-hero,
@@ -108,4 +109,25 @@ body.eot-v289-main[data-v289-route="home"]>.bottom-nav{box-shadow:0 0 16px #faaf
 }
 @media(prefers-reduced-motion:reduce){
  body.eot-v289-main[data-v289-route="home"] .eot-v296-home *{transition:none!important;animation:none!important}
+}
+
+/* Shared logo is part of the image. Reserve its height on every game route. */
+body.eot-design-v1:not(.eot-setting-up) #app-root .app {
+ --scene-width:min(100vw, 65svh, 650px);
+ --logo-space:calc(var(--scene-width) * .44);
+}
+body.eot-design-v1.eot-v289-main:not(.eot-setting-up) #app-root .app>#eot-v289-hero {
+ height:var(--logo-space)!important;
+ margin-top:0!important;
+}
+body.eot-design-v1:not(.eot-v289-main):not(.eot-setting-up) #app-root .app {
+ padding-top:env(safe-area-inset-top,0px)!important;
+}
+body.eot-design-v1:not(.eot-v289-main):not(.eot-setting-up) #app-root .app>.topbar {
+ height:var(--logo-space)!important;
+ align-items:start!important;
+ padding-top:8px!important;
+}
+body.eot-design-v1:not(.eot-v289-main):not(.eot-setting-up) #app-root .topbar :is(.eot-app-logo,.eot-brand) {
+ visibility:hidden!important;
 }

@@ -46,12 +46,12 @@ test('v294: dense three-column market layout and live monthly cashflow',()=>{
  assert(css.includes('border-radius:50% / 44%'));
 });
 
-test('v295: approved image powers exactly the five premium menus and is offline cached',()=>{
+test('v295: approved image powers the shared game scene and is offline cached',()=>{
  const photoCss=get('menu-background-v295.css');
  assert(fs.existsSync(path.join(root,'assets/menu-background-v295.jpg')));
  assert(fs.statSync(path.join(root,'assets/menu-background-v295.jpg')).size>300000);
  assert(html.includes('menu-background-v295.css?v=295'));
- assert(html.includes('bootstrap.js?v=296'));
+ assert(html.includes('bootstrap.js?v=297'));
  assert(photoCss.includes("url('./assets/menu-background-v295.jpg')"));
  assert(photoCss.includes('body.eot-design-v1.eot-v289-main:not(.eot-setting-up) .app'));
  assert(photoCss.includes('visibility:hidden'));
@@ -59,11 +59,11 @@ test('v295: approved image powers exactly the five premium menus and is offline 
  assert(!photoCss.includes('#company_setup'));
  assert(sw.includes("'./menu-background-v295.css?v=295'"));
  assert(sw.includes("'./assets/menu-background-v295.jpg'"));
- assert(sw.includes("bootstrap.js?v=296"));
+ assert(sw.includes("bootstrap.js?v=297"));
  assert.equal(sw,get('src/ortak/eklentiler/sw.js'));
- assert(get('bootstrap.js').includes("const APP_VERSION='296'"));
- assert(get('src/ortak/bootstrap.js').includes("const APP_VERSION='296'"));
- assert.equal(JSON.parse(get('version.json')).version,'296');
+ assert(get('bootstrap.js').includes("const APP_VERSION='297'"));
+ assert(get('src/ortak/bootstrap.js').includes("const APP_VERSION='297'"));
+ assert.equal(JSON.parse(get('version.json')).version,'297');
 });
 
 test('v296: Home is rebuilt inside the live game with original fixed artwork',()=>{
@@ -76,8 +76,8 @@ test('v296: Home is rebuilt inside the live game with original fixed artwork',()
  assert(css296.includes('position:fixed'));
  assert(css296.includes("url('./assets/menu-background-v295.jpg')"));
  assert(css296.includes('eot-v296-home'));
- assert(html.includes('home-v296.css?v=296'));
- assert(sw.includes('home-v296.css?v=296'));
+ assert(html.includes('home-v296.css?v=297'));
+ assert(sw.includes('home-v296.css?v=297'));
  assert(!js.includes('12.450.000'));
  assert(!js.includes('287.500.000'));
 });
