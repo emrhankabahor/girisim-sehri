@@ -9,7 +9,7 @@ function setup(viewport,options={}){
  function target(){const events={};return {addEventListener(n,f){(events[n]??=[]).push(f)},removeEventListener(n,f){events[n]=(events[n]||[]).filter(x=>x!==f)},emit(n){for(const f of events[n]||[])f()}}}
  const window=Object.assign(target(),{navigator:{standalone:!!options.iosStandalone},matchMedia:()=>({matches:!!options.displayStandalone}),innerWidth:390,innerHeight:664,visualViewport:viewport?Object.assign(target(),viewport):undefined}),document=Object.assign(target(),{visibilityState:'visible',head:{appendChild(e){elements.set(e.id,e)}},body:{appendChild(e){elements.set(e.id,e)}},documentElement:{classList:{add(n){classes.add(n)},remove(n){classes.delete(n)}}},getElementById:id=>elements.get(id),createElement(){return {getBoundingClientRect(){const canvas=options.canvas||{width:414,height:896};return {width:this.style.width?.endsWith('px')?parseFloat(this.style.width):canvas.width,height:this.style.height?.endsWith('px')?parseFloat(this.style.height):canvas.height}},setAttribute(){},querySelectorAll(){return []},style:{setProperty(n,v){this[n]=v}},classList:{add(){}},remove(){elements.delete(this.id)}}}});
  vm.runInNewContext(source,{window,document,location:{search:''},URLSearchParams,performance:{now:()=>1},requestAnimationFrame(f){frames.push(f)},setTimeout(f){timers.push(f)}});
- return {window,document,elements,classes,finish(){window.EOTStartupSplash.failOpen();for(let i=0;i<20&&(timers.length||frames.length);i++){while(timers.length)timers.shift()();const batch=frames.splice(0);batch.forEach(f=>f())}}};
+ return {window,document,elements,classes,timers,finish(){window.EOTStartupSplash.failOpen();for(let i=0;i<20&&(timers.length||frames.length);i++){while(timers.length)timers.shift()();const batch=frames.splice(0);batch.forEach(f=>f())}}};
 }
 test('backgrounding does not add a second loading screen',()=>{
  const h=setup();assert(h.elements.has('eotStartupSplash'));
@@ -101,4 +101,13 @@ test('official fallback logo is present while the large image is missing',()=>{
  assert(source.includes('.eot-reference-art.eot-art-loaded .eot-splash-backup{display:none}'));
  const worker=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  assert(worker.includes("'./assets/splash-refined-v260.png'"));
+});
+
+test('ready releases the iOS cover even when animation frames are suspended',()=>{
+ const h=setup(undefined,{iosStandalone:true});
+ h.window.EOTStartupSplash.ready();
+ while(h.timers.length)h.timers.shift()();
+ assert(!h.elements.has('eotStartupSplash'));
+ assert(!h.classes.has('eot-booting'));
+ assert(!h.classes.has('eot-splash-surface'));
 });

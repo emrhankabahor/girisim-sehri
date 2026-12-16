@@ -144,26 +144,43 @@
     if(pct)pct.textContent='%'+visible;
   }
 
+  function dismiss(){
+    if(removed)return;
+    removed=true;
+    stopViewportTracking();
+    document.documentElement.classList.remove('eot-booting');
+    document.documentElement.classList.remove('eot-splash-surface');
+    document.getElementById('eotStartupSplash')?.remove();
+    style.remove();
+    canvasStyle.remove();
+  }
+
   function finish(){
     if(removed||finishing)return;
     finishing=true;
-    stopViewportTracking();
+    // Cleanup must not depend on a Safari paint or transition event.
+    setTimeout(dismiss,420);
     paint(100);
-    setTimeout(()=>{
-      const el=document.getElementById('eotStartupSplash');
-      // Freeze the splash geometry before restoring scrollbars and page layout.
-      if(el){
-        const box=el.getBoundingClientRect();
-        el.style.width=box.width+'px';el.style.height=box.height+'px';
-        el.style.minHeight='0';el.style.right='auto';el.style.bottom='auto';
-      }
-      // Restore page layout while the cover is still opaque; fade only after paint.
-      document.documentElement.classList.remove('eot-booting');
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        if(el){el.style.pointerEvents='none';el.setAttribute('aria-hidden','true');el.classList.add('eot-splash-out');}
-        setTimeout(()=>{el&&el.remove();style.remove();canvasStyle.remove();document.documentElement.classList.remove('eot-splash-surface');removed=true},460);
-      }));
-    },230);
+    const el=document.getElementById('eotStartupSplash');
+    if(el){
+      const box=el.getBoundingClientRect();
+      el.style.width=box.width+'px';el.style.height=box.height+'px';
+      el.style.minHeight='0';el.style.right='auto';el.style.bottom='auto';
+      el.style.pointerEvents='none';el.setAttribute('aria-hidden','true');
+      el.classList.add('eot-splash-out');
+    }
+    document.documentElement.classList.remove('eot-booting');
+  }
+
+  function recover(){
+    dismiss();
+    if(window.__EOT_NATIVE_READY__||document.getElementById('eotRetry'))return;
+    const panel=document.createElement('div');
+    panel.id='eotRetry';
+    panel.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#041634;color:white;display:grid;place-content:center;text-align:center;padding:24px;font:16px system-ui';
+    panel.innerHTML='<strong>Empire of Trade</strong><p>Yükleme tamamlanamadı. Bağlantını kontrol edip tekrar dene.</p><button type="button" style="padding:14px;border-radius:12px;background:#ffda79;color:#041634;font:bold 16px system-ui">Tekrar dene</button>';
+    panel.querySelector('button').onclick=()=>location.reload();
+    document.body.appendChild(panel);
   }
 
   function tick(){
@@ -181,7 +198,8 @@
 
   window.EOTStartupSplash={
     progress(v){target=Math.max(target,Math.min(96,Math.round(Number(v)||0)))},
-    ready(){if(ready)return;ready=true;target=100},
+    ready(){document.getElementById('eotRetry')?.remove();ready=true;target=100;finish()},
+    recover,
     failOpen(){ready=true;target=100;finish()}
   };
 
@@ -197,5 +215,12 @@
   });
 
   // Herhangi bir beklenmeyen hata oyunu sonsuza kadar kapatmasın.
-  setTimeout(()=>{if(!removed&&!finishing)window.EOTStartupSplash.failOpen()},8000);
+  const deadline=Date.now()+12000;
+  function checkLaunch(){
+    if(window.__EOT_NATIVE_READY__||ready)finish();
+    else if(Date.now()>=deadline)recover();
+  }
+  setTimeout(checkLaunch,12050);
+  window.addEventListener('pageshow',checkLaunch);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkLaunch()});
 })();

@@ -2,7 +2,7 @@
 (async function(){
   window.__EOT_NATIVE_READY__=false;
   const root=document.getElementById('app-root');
-  const APP_VERSION='297';
+  const APP_VERSION='298';
   let versionCheckRunning=false;
   // A forced refresh is only needed once. Do not bypass the shell on later launches.
   const launchURL=new URL(location.href);
@@ -84,43 +84,55 @@
 
 
   try{
-    await checkRemoteVersion();
+    void checkRemoteVersion();
     const files=['content-1.html','content-2.html','content-3.html','content-4.html','content-5.html','content-6.html'];
-    const parts=await Promise.all(files.map(f=>fetch(f+'?v='+APP_VERSION+'&_='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.text()})));
+    async function readPart(file){
+      for(let attempt=0;attempt<2;attempt++){
+        const controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),5000);
+        try{
+          const res=await fetch(file+'?v='+APP_VERSION+'&_='+Date.now(),{cache:'no-store',signal:controller.signal});
+          if(!res.ok)throw new Error(file+' '+res.status);
+          const html=await res.text();
+          if(!html.trim())throw new Error(file+' empty');
+          return html;
+        }catch(err){if(attempt)throw err}
+        finally{clearTimeout(timer)}
+      }
+    }
+    const parts=await Promise.all(files.map(readPart));
     root.innerHTML=parts.join('');
     applyBranding();
     buildDemoUI();
-    let loadedCritical=0;
-    const totalCritical=13;
-    const load=(src,next)=>{
-      const s=document.createElement('script');
-      s.src=src+'?v='+APP_VERSION+'&_='+Date.now();
-      s.onload=()=>{
-        loadedCritical++;
-        applyBranding();buildDemoUI();syncDemo();restoreOriginalBottomNav();
-        next&&next();
+    // Fetch concurrently; ordered classic scripts preserve game dependencies.
+    const scripts=['app.js','loan-management.js','credit-score-sync.js','transaction-history-fix.js',
+      'deposit-ui.js','v167.js','realtime-finance.js','state-integrity.js','company-list-fix.js',
+      'demo-balance-grant.js','v169.js','construction-fixes.js','investment-fixes.js'];
+    await Promise.all(scripts.map(src=>new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.async=false;
+      script.src=src+'?v='+APP_VERSION;
+      script.onerror=()=>reject(new Error(src+' yüklenemedi'));
+      script.onload=()=>{
+        if(src==='app.js'){
+          if(typeof render!=='function'){reject(new Error('Oyun başlatılamadı'));return}
+          try{window.EOTCompanyOnboarding?.refresh()}catch(err){console.warn(err)}
+        }
+        resolve();
       };
-      s.onerror=()=>{console.warn(src+' yüklenemedi');loadedCritical++;next&&next()};
-      document.body.appendChild(s)
-    };
-    load('loan-management.js');
-    load('app.js',()=>{
-      try{if(window.EOTCompanyOnboarding&&typeof window.EOTCompanyOnboarding.refresh==='function')window.EOTCompanyOnboarding.refresh()}catch(e){}
-      load('credit-score-sync.js',()=>load('transaction-history-fix.js',()=>load('deposit-ui.js',()=>load('v167.js',()=>load('realtime-finance.js',()=>load('state-integrity.js',()=>load('company-list-fix.js',()=>load('demo-balance-grant.js',()=>load('v169.js',()=>load('construction-fixes.js',()=>load('investment-fixes.js',()=>{
-        try{
-          applyBranding();buildDemoUI();syncDemo();restoreOriginalBottomNav();
-          if(typeof render==='function')render();
-          if(typeof renderFinanceExtras==='function')renderFinanceExtras();
-          if(typeof renderGameExtras==='function')renderGameExtras();
-        }catch(e){}
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{
-          window.__EOT_NATIVE_READY__=true;
-          try{ if(window.EOTStartupSplash) window.EOTStartupSplash.ready(); }catch(e){}
-        }));
-      })))))))))));
-    });
+      document.body.appendChild(script);
+    })));
+    try{
+      applyBranding();buildDemoUI();syncDemo();restoreOriginalBottomNav();
+      render();
+      if(typeof renderFinanceExtras==='function')renderFinanceExtras();
+      if(typeof renderGameExtras==='function')renderGameExtras();
+    }catch(err){console.warn(err)}
+    window.__EOT_NATIVE_READY__=true;
+    window.EOTStartupSplash?.ready();
   }catch(err){
     console.error(err);
+    if(window.EOTStartupSplash?.recover){window.EOTStartupSplash.recover();return}
     root.innerHTML='<main style="padding:24px;color:white;font-family:Arial"><h2>Empire of Trade yüklenemedi</h2><p>Bağlantını kontrol edip sayfayı yenile.</p></main>';
   }
 })();
