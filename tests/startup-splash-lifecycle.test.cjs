@@ -111,3 +111,21 @@ test('ready releases the iOS cover even when animation frames are suspended',()=
  assert(!h.classes.has('eot-booting'));
  assert(!h.classes.has('eot-splash-surface'));
 });
+
+test('a warm launch still displays the logo until the minimum timer fires',()=>{
+ const h=setup(undefined,{iosStandalone:true});
+ h.window.EOTStartupSplash.ready();
+ h.window.emit('pageshow');
+ h.document.emit('visibilitychange');
+ assert(h.classes.has('eot-booting'));
+ assert(h.elements.has('eotStartupSplash'));
+ h.timers.shift()();
+ assert(!h.classes.has('eot-booting'));
+});
+test('slow loads do not wait a second time after readiness',()=>{
+ const h=setup();
+ h.timers.shift()();
+ assert(h.classes.has('eot-booting'));
+ h.window.EOTStartupSplash.ready();
+ assert(!h.classes.has('eot-booting'));
+});

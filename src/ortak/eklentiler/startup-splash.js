@@ -183,22 +183,26 @@
     document.body.appendChild(panel);
   }
 
+  // Wait for both the minimum display time and game readiness, in either order.
+  const duration=2100;
+  const started=performance.now();
+  let elapsed=false;
+  setTimeout(()=>{
+    elapsed=true;
+    if(ready)finish();
+  },duration);
+
   function tick(){
     if(removed||finishing)return;
-    if(!ready){
-      target=Math.min(94,target+(.35+Math.random()*.75));
-    }else{
-      target=100;
-    }
-    shown+=(target-shown)*.16;
-    paint(shown);
-    if(ready&&shown>=97){finish();return}
-    requestAnimationFrame(tick);
+    const fraction=Math.min(1,(performance.now()-started)/duration);
+    const limit=ready?100:94;
+    paint(Math.min(limit,Math.max(target,8+(limit-8)*fraction)));
+    if(!elapsed)requestAnimationFrame(tick);
   }
 
   window.EOTStartupSplash={
     progress(v){target=Math.max(target,Math.min(96,Math.round(Number(v)||0)))},
-    ready(){document.getElementById('eotRetry')?.remove();ready=true;target=100;finish()},
+    ready(){document.getElementById('eotRetry')?.remove();ready=true;if(elapsed)finish()},
     recover,
     failOpen(){ready=true;target=100;finish()}
   };
@@ -217,7 +221,7 @@
   // Herhangi bir beklenmeyen hata oyunu sonsuza kadar kapatmasın.
   const deadline=Date.now()+12000;
   function checkLaunch(){
-    if(window.__EOT_NATIVE_READY__||ready)finish();
+    if(window.__EOT_NATIVE_READY__||ready){if(elapsed)finish()}
     else if(Date.now()>=deadline)recover();
   }
   setTimeout(checkLaunch,12050);

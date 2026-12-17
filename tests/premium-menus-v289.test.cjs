@@ -51,7 +51,7 @@ test('v295: approved image powers the shared game scene and is offline cached',(
  assert(fs.existsSync(path.join(root,'assets/menu-background-v295.jpg')));
  assert(fs.statSync(path.join(root,'assets/menu-background-v295.jpg')).size>300000);
  assert(html.includes('menu-background-v295.css?v=295'));
- assert(html.includes('bootstrap.js?v=298'));
+ assert(html.includes('bootstrap.js?v=299'));
  assert(photoCss.includes("url('./assets/menu-background-v295.jpg')"));
  assert(photoCss.includes('body.eot-design-v1.eot-v289-main:not(.eot-setting-up) .app'));
  assert(photoCss.includes('visibility:hidden'));
@@ -59,11 +59,11 @@ test('v295: approved image powers the shared game scene and is offline cached',(
  assert(!photoCss.includes('#company_setup'));
  assert(sw.includes("'./menu-background-v295.css?v=295'"));
  assert(sw.includes("'./assets/menu-background-v295.jpg'"));
- assert(sw.includes("bootstrap.js?v=298"));
+ assert(sw.includes("bootstrap.js?v=299"));
  assert.equal(sw,get('src/ortak/eklentiler/sw.js'));
- assert(get('bootstrap.js').includes("const APP_VERSION='298'"));
- assert(get('src/ortak/bootstrap.js').includes("const APP_VERSION='298'"));
- assert.equal(JSON.parse(get('version.json')).version,'298');
+ assert(get('bootstrap.js').includes("const APP_VERSION='299'"));
+ assert(get('src/ortak/bootstrap.js').includes("const APP_VERSION='299'"));
+ assert.equal(JSON.parse(get('version.json')).version,'299');
 });
 
 test('v296: Home is rebuilt inside the live game with original fixed artwork',()=>{
